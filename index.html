@@ -382,7 +382,49 @@ footer strong{color:var(--yellow)}
 
 <script>
 const games = [
-const games
+
+let games = [];
+
+async function loadGamesFromServer() {
+  try {
+    const response = await fetch('/api/games');
+    if (!response.ok) throw new Error('خطا در دریافت بازی‌ها');
+
+    const data = await response.json();
+
+    games = (data.games || []).map(game => {
+      let gallery = [];
+
+      try {
+        gallery = typeof game.gallery === 'string'
+          ? JSON.parse(game.gallery)
+          : (game.gallery || []);
+      } catch {
+        gallery = [];
+      }
+
+      return {
+        id: game.id,
+        title: game.title || '',
+        category: game.category || '',
+        description: game.description || '',
+        cover: game.cover_url || '',
+        gallery,
+        download: game.download_url || '',
+        aparat: game.aparat_url || ''
+      };
+    });
+
+    renderGames();
+  } catch (error) {
+    console.error(error);
+    document.getElementById('games-list').innerHTML =
+      '<div class="empty">دریافت بازی‌ها با مشکل مواجه شد.</div>';
+  }
+}
+
+loadGamesFromServer();
+
 ];
 
 let activeCategory="همه";
