@@ -1,233 +1,504 @@
-
+```html
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090909">
-<title>S.O.D | دنیای بازی</title>
-<meta name="description" content="S.O.D؛ دنیای بازی‌های کامپیوتری و موبایلی">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <title>S.O.D | دنیای بازی</title>
 
-<style>
-:root{
-  --yellow:#ffc400;
-  --bg:#090909;
-  --panel:#151515;
-  --text:#f5f5f5;
-  --muted:#999;
-  --border:#292929;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Vazirmatn,sans-serif;
-}
-button,input{font-family:inherit}
-button{cursor:pointer}
-a{color:inherit;text-decoration:none}
-header{
-  background:#101010;border-bottom:1px solid var(--border);
-  position:sticky;top:0;z-index:10;
-}
-.nav{
-  max-width:1200px;margin:auto;padding:13px 20px;
-  display:flex;align-items:center;gap:22px;
-}
-.logo{color:var(--yellow);font-size:30px;font-weight:900;letter-spacing:2px}
-.logo span{color:white}
-.navlinks{display:flex;gap:20px;flex:1;color:#ddd;font-size:14px}
-.navlinks a:hover{color:var(--yellow)}
-.account{display:flex;gap:8px}
-.btn{
-  border:0;border-radius:8px;padding:10px 17px;font-weight:700;
-}
-.btn-yellow{background:var(--yellow);color:#111}
-.btn-dark{background:#242424;color:white;border:1px solid #383838}
-.btn:hover{filter:brightness(1.12)}
-main{max-width:1200px;margin:auto;padding:25px 20px}
-.hero{
-  min-height:270px;border:1px solid #3b310b;border-radius:17px;
-  padding:35px;display:flex;align-items:center;
-  background:radial-gradient(ellipse at 85% 50%,#55400055,transparent 45%),linear-gradient(110deg,#171717,#0c0c0c);
-}
-.hero-content{max-width:600px}
-.hero h1{font-size:38px;margin:0 0 12px}
-.hero h1 span{color:var(--yellow)}
-.hero p{color:#bbb;line-height:2;margin:0 0 20px}
-.hero-label{color:var(--yellow);font-size:13px;font-weight:800;margin-bottom:8px}
-.section-title{
-  display:flex;align-items:center;justify-content:space-between;margin:32px 0 17px;
-}
-.section-title h2{font-size:21px;margin:0}
-.section-title h2:before{
-  content:"";display:inline-block;width:5px;height:22px;
-  background:var(--yellow);border-radius:5px;margin-left:10px;vertical-align:middle;
-}
-.search-area{display:flex;gap:10px;margin:25px 0 18px}
-.search-area input{
-  flex:1;min-width:0;background:#171717;border:1px solid #333;
-  color:white;padding:13px 16px;border-radius:9px;outline:none;
-}
-.search-area input:focus{border-color:var(--yellow)}
-.categories{display:flex;gap:9px;flex-wrap:wrap}
-.category{
-  border:1px solid #333;color:#ccc;background:#171717;
-  border-radius:30px;padding:8px 17px;
-}
-.category.active,.category:hover{
-  background:var(--yellow);color:#111;border-color:var(--yellow);
-}
-.games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
-.game-card{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:13px;overflow:hidden;transition:.2s;
-}
-.game-card:hover{transform:translateY(-4px);border-color:#806300}
-.game-cover{
-  height:165px;background:#222;display:flex;
-  align-items:center;justify-content:center;overflow:hidden;
-}
-.game-cover img{width:100%;height:100%;object-fit:cover}
-.placeholder{color:var(--yellow);font-size:22px;font-weight:900}
-.game-info{padding:13px}
-.game-info h3{margin:0 0 7px;font-size:16px}
-.game-info p{
-  margin:0;color:var(--muted);font-size:12px;
-  line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;
-}
-.game-meta{display:flex;justify-content:space-between;align-items:center;margin-top:13px}
-.tag{color:var(--yellow);background:#3a2e00;padding:4px 9px;border-radius:20px;font-size:11px}
-.detail-view{display:none}
-.back{color:var(--yellow);background:none;border:0;padding:10px 0;font-size:15px}
-.detail-layout{display:grid;grid-template-columns:1.1fr 1fr;gap:25px;margin-top:15px}
-.detail-cover{
-  width:100%;max-height:380px;object-fit:cover;border-radius:13px;background:#191919;
-}
-.detail h1{margin-top:0}
-.detail p{color:#ccc;line-height:2.2;white-space:pre-wrap;overflow-wrap:anywhere}
-.detail-description{background:var(--panel);border:1px solid var(--border);padding:18px;border-radius:12px}
-.gallery{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
-.gallery img{width:110px;height:75px;object-fit:cover;border-radius:8px;cursor:pointer}
-.video-box{margin-top:20px;aspect-ratio:16/9;background:#171717;border-radius:12px;overflow:hidden}
-.video-box iframe{width:100%;height:100%;border:0}
-.empty{
-  grid-column:1/-1;text-align:center;color:var(--muted);
-  padding:45px 10px;background:var(--panel);border-radius:12px;
-}
-footer{border-top:1px solid var(--border);text-align:center;color:#888;padding:25px;margin-top:50px;font-size:13px}
-footer strong{color:var(--yellow)}
-@media(max-width:850px){
-  .games{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .navlinks{gap:10px}
-}
-@media(max-width:600px){
-  .nav{flex-wrap:wrap;gap:12px;padding:10px 14px}
-  .logo{font-size:25px}
-  .navlinks{order:3;width:100%;overflow:auto;flex-basis:100%}
-  .account{margin-right:auto}
-  .account .btn{padding:8px 11px;font-size:12px}
-  main{padding:17px 13px}
-  .hero{padding:23px;min-height:230px}
-  .hero h1{font-size:27px}
-  .games{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-  .game-cover{height:125px}
-  .game-info{padding:10px}
-  .game-info h3{font-size:14px}
-  .detail-layout{grid-template-columns:1fr}
-  .search-area{gap:7px}
-}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --yellow: #ffd400;
+      --black: #090909;
+      --panel: #151515;
+      --muted: #aaa;
+      --border: #292929;
+    }
+
+    body {
+      background: var(--black);
+      color: white;
+      font-family: Vazirmatn, sans-serif;
+      line-height: 1.8;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button, a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1150px, 92%);
+      margin: auto;
+    }
+
+    header {
+      background: #101010;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .navbar {
+      min-height: 75px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .logo {
+      color: var(--yellow);
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
+    }
+
+    nav a:hover {
+      color: var(--yellow);
+    }
+
+    .admin-link {
+      background: var(--yellow);
+      color: #000;
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-weight: 800;
+    }
+
+    .hero {
+      margin-top: 30px;
+      padding: 65px 30px;
+      border-radius: 18px;
+      background: linear-gradient(120deg, #242000, #151515 65%);
+      border: 1px solid #494000;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 52px);
+      font-weight: 900;
+    }
+
+    .hero h1 span {
+      color: var(--yellow);
+    }
+
+    .hero p {
+      color: #bbb;
+      margin-top: 12px;
+    }
+
+    .search-box {
+      max-width: 550px;
+      margin: 25px auto 0;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: #080808;
+      border: 1px solid #444;
+      border-radius: 10px;
+      padding: 14px 18px;
+      color: white;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--yellow);
+    }
+
+    .section {
+      padding: 42px 0;
+    }
+
+    .section-title {
+      font-size: 23px;
+      margin-bottom: 22px;
+      border-right: 4px solid var(--yellow);
+      padding-right: 12px;
+    }
+
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+
+    .category {
+      background: #191919;
+      color: white;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 8px 17px;
+      cursor: pointer;
+    }
+
+    .category.active,
+    .category:hover {
+      background: var(--yellow);
+      color: black;
+      border-color: var(--yellow);
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 20px;
+    }
+
+    .game-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow: hidden;
+      transition: .2s;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--yellow);
+    }
+
+    .game-cover {
+      height: 170px;
+      background: #202020;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .game-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .placeholder {
+      height: 100%;
+      display: grid;
+      place-items: center;
+      color: var(--yellow);
+      font-size: 38px;
+      font-weight: 900;
+    }
+
+    .game-info {
+      padding: 15px;
+    }
+
+    .game-info h3 {
+      font-size: 17px;
+      margin-bottom: 7px;
+    }
+
+    .game-info p {
+      color: var(--muted);
+      font-size: 13px;
+      min-height: 48px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .game-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .tag {
+      color: var(--yellow);
+      font-size: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .btn-yellow {
+      background: var(--yellow);
+      color: #000;
+    }
+
+    .btn-yellow:hover {
+      background: #ffe45c;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 35px 15px;
+      color: #aaa;
+      background: var(--panel);
+      border-radius: 12px;
+      grid-column: 1 / -1;
+    }
+
+    #detail-view {
+      display: none;
+      padding: 35px 0 60px;
+    }
+
+    .back-btn {
+      background: #252525;
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .detail-panel {
+      background: var(--panel);
+      padding: 25px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .detail-title {
+      color: var(--yellow);
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .detail-cover {
+      width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+      background: #080808;
+      border-radius: 12px;
+      margin: 20px 0;
+    }
+
+    .detail-description {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #ddd;
+      margin: 20px 0;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 12px;
+      margin: 15px 0 30px;
+    }
+
+    .gallery img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .video-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #080808;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 15px 0 25px;
+    }
+
+    .video-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .about {
+      background: #111;
+      padding: 35px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .about p {
+      color: #aaa;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #888;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    @media(max-width: 650px) {
+      .navbar {
+        flex-wrap: wrap;
+        padding: 12px 0;
+      }
+
+      nav {
+        width: 100%;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .hero {
+        padding: 40px 15px;
+      }
+
+      .games-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .game-cover {
+        height: 125px;
+      }
+
+      .game-info {
+        padding: 10px;
+      }
+
+      .game-info h3 {
+        font-size: 14px;
+      }
+
+      .game-info p {
+        font-size: 11px;
+      }
+
+      .game-meta {
+        flex-wrap: wrap;
+      }
+
+      .detail-panel {
+        padding: 15px;
+      }
+    }
+
+    @media(max-width: 360px) {
+      .games-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 
 <body>
+
 <header>
-  <div class="nav">
-    <a class="logo" href="#" onclick="goHome();return false">S<span>.O.D</span></a>
-    <nav class="navlinks">
-      <a href="#" onclick="goHome();return false">صفحه اصلی</a>
-      <a href="#games" onclick="goHome()">بازی‌ها</a>
-      <a href="#categories" onclick="goHome()">دسته‌بندی‌ها</a>
-      <a href="#about" onclick="goHome()">درباره ما</a>
+  <div class="container navbar">
+    <a class="logo" href="#" onclick="goHome(); return false;">S.O.D</a>
+
+    <nav>
+      <a href="#" onclick="goHome(); return false;">خانه</a>
+      <a href="#games-section" onclick="goHome();">بازی‌ها</a>
+      <a href="#about" onclick="goHome();">درباره ما</a>
+      <a class="admin-link" href="/admin">پنل مدیریت</a>
     </nav>
-    <div class="account">
-      <a class="btn btn-dark" href="/admin">پنل مدیریت</a>
-    </div>
   </div>
 </header>
 
-<main>
-<section id="home-view">
-  <div class="hero">
-    <div class="hero-content">
-      <div class="hero-label">WELCOME TO S.O.D</div>
-      <h1>دنیای بازی‌ها در <span>S.O.D</span></h1>
-      <p>جدیدترین بازی‌ها را کشف کن، توضیحاتشان را بخوان و وارد دنیای هیجان‌انگیز گیم شو.</p>
-      <button class="btn btn-yellow" onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'})">مشاهده بازی‌ها</button>
-    </div>
-  </div>
+<main class="container">
 
-  <div class="search-area">
-    <input id="search" type="search" placeholder="نام بازی مورد نظرت را جست‌وجو کن..." oninput="renderGames()">
-    <button class="btn btn-yellow" onclick="renderGames()">جست‌وجو</button>
-  </div>
+  <div id="home-view">
+    <section class="hero">
+      <h1>به دنیای <span>S.O.D</span> خوش آمدید</h1>
+      <p>جدیدترین بازی‌ها، تصاویر و لینک‌های دانلود در یک مکان</p>
 
-  <div class="section-title" id="categories"><h2>دسته‌بندی بازی‌ها</h2></div>
-  <div class="categories">
-    <button class="category active" onclick="setCategory('همه',this)">همه</button>
-    <button class="category" onclick="setCategory('اکشن',this)">اکشن</button>
-    <button class="category" onclick="setCategory('ماجراجویی',this)">ماجراجویی</button>
-    <button class="category" onclick="setCategory('ورزشی',this)">ورزشی</button>
-    <button class="category" onclick="setCategory('ترسناک',this)">ترسناک</button>
-    <button class="category" onclick="setCategory('موبایل',this)">موبایل</button>
-    <button class="category" onclick="setCategory('کامپیوتر',this)">کامپیوتر</button>
-  </div>
-
-  <div class="section-title" id="games">
-    <h2>بازی‌های سایت</h2>
-    <span style="color:#999;font-size:12px">منتخب S.O.D</span>
-  </div>
-  <div class="games" id="games-list">
-    <div class="empty">در حال دریافت بازی‌ها...</div>
-  </div>
-</section>
-
-<section class="detail-view" id="detail-view">
-  <button class="back" onclick="goHome()">← بازگشت به صفحه اصلی</button>
-  <div class="detail-layout">
-    <div>
-      <img class="detail-cover" id="detail-cover" alt="تصویر بازی">
-      <div class="gallery" id="detail-gallery"></div>
-    </div>
-    <div class="detail">
-      <h1 id="detail-title"></h1>
-      <span class="tag" id="detail-category"></span>
-      <div class="detail-description">
-        <h3>توضیحات بازی</h3>
-        <p id="detail-description"></p>
+      <div class="search-box">
+        <input
+          id="search"
+          type="search"
+          placeholder="نام بازی را جست‌وجو کن..."
+          oninput="renderGames()"
+        >
       </div>
-      <a id="download-link" class="btn btn-yellow" href="#" target="_blank" rel="noopener">دانلود بازی</a>
-    </div>
-  </div>
-  <div id="video-section">
-    <div class="section-title"><h2>ویدئوی بازی</h2></div>
-    <div class="video-box" id="video-box"></div>
-  </div>
-</section>
+    </section>
 
-<section id="about" style="margin-top:45px">
-  <div class="section-title"><h2>درباره S.O.D</h2></div>
-  <p style="color:#aaa;line-height:2">S.O.D فضایی برای معرفی بازی‌ها، مشاهده تصاویر و آشنایی با دنیای گیم است.</p>
-</section>
+    <section class="section" id="games-section">
+      <h2 class="section-title">بازی‌های سایت</h2>
+
+      <div class="categories">
+        <button class="category active" onclick="setCategory('همه', this)">همه</button>
+        <button class="category" onclick="setCategory('اکشن', this)">اکشن</button>
+        <button class="category" onclick="setCategory('ماجراجویی', this)">ماجراجویی</button>
+        <button class="category" onclick="setCategory('ترسناک', this)">ترسناک</button>
+        <button class="category" onclick="setCategory('ورزشی', this)">ورزشی</button>
+        <button class="category" onclick="setCategory('آنلاین', this)">آنلاین</button>
+      </div>
+
+      <div id="games-list" class="games-grid">
+        <div class="empty">در حال دریافت بازی‌ها...</div>
+      </div>
+    </section>
+  </div>
+
+  <section id="detail-view">
+    <button class="btn back-btn" onclick="goHome()">← بازگشت به صفحه اصلی</button>
+
+    <div class="detail-panel">
+      <h1 class="detail-title" id="detail-title"></h1>
+      <span class="tag" id="detail-category"></span>
+
+      <img id="detail-cover" class="detail-cover" alt="تصویر بازی">
+
+      <h3>توضیحات بازی</h3>
+      <p id="detail-description" class="detail-description"></p>
+
+      <h3>تصاویر بازی</h3>
+      <div id="detail-gallery" class="gallery"></div>
+
+      <h3>ویدئوی بازی</h3>
+      <div id="video-box" class="video-box"></div>
+
+      <a id="download-link" class="btn btn-yellow" href="#" target="_blank" rel="noopener">
+        دانلود بازی
+      </a>
+    </div>
+  </section>
+
 </main>
 
+<section class="about" id="about">
+  <div class="container">
+    <h2 class="section-title">درباره S.O.D</h2>
+    <p>
+      S.O.D یک سایت برای معرفی بازی‌ها، نمایش تصاویر و ارائه لینک‌های دانلود است.
+    </p>
+  </div>
+</section>
+
 <footer>
-  ساخته‌شده با <strong>S.O.D</strong> | دنیای بازی‌ها
+  تمامی حقوق برای S.O.D محفوظ است.
 </footer>
 
 <script>
+"use strict";
+
 let games = [];
 let activeCategory = "همه";
 
@@ -237,8 +508,13 @@ async function loadGamesFromServer() {
   try {
     list.innerHTML = '<div class="empty">در حال دریافت بازی‌ها...</div>';
 
-    const response = await fetch("/api/games", {cache:"no-store"});
-    if (!response.ok) throw new Error("خطا در دریافت بازی‌ها");
+    const response = await fetch("/api/games", {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("خطا در دریافت بازی‌ها");
+    }
 
     const data = await response.json();
 
@@ -255,30 +531,37 @@ async function loadGamesFromServer() {
 
       return {
         id: game.id,
-        title: game.title || "",
-        category: game.category || "",
-        description: game.description || "",
-        cover: game.cover_url || "",
+        title: String(game.title || ""),
+        category: String(game.category || ""),
+        description: String(game.description || ""),
+        cover: String(game.cover_url || ""),
         gallery: Array.isArray(gallery) ? gallery : [],
-        download: game.download_url || "",
-        aparat: game.aparat_url || ""
+        download: String(game.download_url || ""),
+        aparat: String(game.aparat_url || "")
       };
     });
 
     renderGames();
+
   } catch (error) {
-    console.error(error);
-    list.innerHTML = '<div class="empty">دریافت بازی‌ها با مشکل مواجه شد.</div>';
+    console.error("SOD games error:", error);
+
+    list.innerHTML =
+      '<div class="empty">دریافت بازی‌ها با مشکل مواجه شد. لطفاً بعداً دوباره تلاش کنید.</div>';
   }
 }
 
 function renderGames() {
-  const query = document.getElementById("search").value.trim().toLowerCase();
+  const query = document.getElementById("search").value
+    .trim()
+    .toLowerCase();
+
   const list = document.getElementById("games-list");
 
   const filtered = games.filter(game => {
     const matchesCategory =
-      activeCategory === "همه" || game.category === activeCategory;
+      activeCategory === "همه" ||
+      game.category === activeCategory;
 
     const matchesSearch =
       game.title.toLowerCase().includes(query) ||
@@ -290,7 +573,8 @@ function renderGames() {
   list.innerHTML = "";
 
   if (!filtered.length) {
-    list.innerHTML = '<div class="empty">بازی‌ای پیدا نشد.</div>';
+    list.innerHTML =
+      '<div class="empty">بازی‌ای پیدا نشد.</div>';
     return;
   }
 
@@ -306,6 +590,13 @@ function renderGames() {
       img.src = game.cover;
       img.alt = game.title;
       img.loading = "lazy";
+      img.onerror = () => {
+        img.remove();
+        const placeholder = document.createElement("div");
+        placeholder.className = "placeholder";
+        placeholder.textContent = "S.O.D";
+        coverBox.appendChild(placeholder);
+      };
       coverBox.appendChild(img);
     } else {
       const placeholder = document.createElement("div");
@@ -321,9 +612,10 @@ function renderGames() {
     title.textContent = game.title;
 
     const description = document.createElement("p");
-    description.textContent = game.description.length > 90
-      ? game.description.slice(0,90) + "..."
-      : game.description;
+    description.textContent =
+      game.description.length > 90
+        ? game.description.slice(0, 90) + "..."
+        : game.description;
 
     const meta = document.createElement("div");
     meta.className = "game-meta";
@@ -339,28 +631,30 @@ function renderGames() {
     button.textContent = "جزئیات";
     button.onclick = () => openGame(game.id);
 
-    meta.append(tag,button);
-    info.append(title,description,meta);
-    card.append(coverBox,info);
+    meta.append(tag, button);
+    info.append(title, description, meta);
+    card.append(coverBox, info);
 
-    coverBox.style.cursor = "pointer";
     coverBox.onclick = () => openGame(game.id);
 
     list.appendChild(card);
   });
 }
 
-function setCategory(category,button) {
+function setCategory(category, button) {
   activeCategory = category;
+
   document.querySelectorAll(".category").forEach(item => {
     item.classList.remove("active");
   });
+
   button.classList.add("active");
   renderGames();
 }
 
 function openGame(id) {
   const game = games.find(item => item.id === id);
+
   if (!game) return;
 
   document.getElementById("home-view").style.display = "none";
@@ -382,25 +676,31 @@ function openGame(id) {
   const gallery = document.getElementById("detail-gallery");
   gallery.innerHTML = "";
 
-  game.gallery.forEach(src => {
+  (game.gallery || []).forEach(src => {
     const img = document.createElement("img");
     img.src = src;
     img.alt = "تصویر بازی";
     img.loading = "lazy";
-    img.onclick = () => window.open(src,"_blank","noopener");
+    img.onclick = () => window.open(src, "_blank", "noopener");
     gallery.appendChild(img);
   });
 
   const videoBox = document.getElementById("video-box");
   const videoId = getAparatId(game.aparat);
+
   videoBox.innerHTML = "";
 
   if (videoId) {
     const iframe = document.createElement("iframe");
-    iframe.src = "https://www.aparat.com/video/video/embed/videohash/" +
-      encodeURIComponent(videoId) + "/vt/frame";
+
+    iframe.src =
+      "https://www.aparat.com/video/video/embed/videohash/" +
+      encodeURIComponent(videoId) +
+      "/vt/frame";
+
     iframe.allowFullscreen = true;
     videoBox.appendChild(iframe);
+
   } else {
     const message = document.createElement("p");
     message.style.padding = "20px";
@@ -409,12 +709,18 @@ function openGame(id) {
     videoBox.appendChild(message);
   }
 
-  document.getElementById("detail-view").scrollIntoView();
+  document.getElementById("detail-view").scrollIntoView({
+    behavior: "smooth"
+  });
 }
 
 function getAparatId(url) {
   if (!url) return "";
-  const match = url.match(/(?:v\/|video\/|videohash\/)([a-zA-Z0-9]+)/);
+
+  const match = url.match(
+    /(?:v\/|video\/|videohash\/)([a-zA-Z0-9]+)/
+  );
+
   return match ? match[1] : "";
 }
 
@@ -422,10 +728,16 @@ function goHome() {
   document.getElementById("home-view").style.display = "block";
   document.getElementById("about").style.display = "block";
   document.getElementById("detail-view").style.display = "none";
-  window.scrollTo({top:0,behavior:"smooth"});
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
 loadGamesFromServer();
 </script>
+
 </body>
 </html>
+```
