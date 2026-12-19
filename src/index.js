@@ -1,5 +1,5 @@
 
-const headers = {
+const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store"
 };
@@ -7,7 +7,7 @@ const headers = {
 function reply(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...headers, ...extra }
+    headers: { ...JSON_HEADERS, ...extra }
   });
 }
 
@@ -17,23 +17,46 @@ function b64(bytes) {
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+function unb64(value) {
+  const s = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = s + "=".repeat((4 - s.length % 4) % 4);
+  return Uint8Array.from(atob(padded), c => c.charCodeAt(0));
+}
+
 async function sign(value, secret) {
   const key = await crypto.subtle.importKey(
-    "raw", new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
   );
+
   return b64(await crypto.subtle.sign(
     "HMAC", key, new TextEncoder().encode(value)
   ));
 }
 
+function safeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
 async function createSession(secret) {
-  const expires = Date.now() + 8 * 60 * 60 * 1000;
-  const payload = b64(new TextEncoder().encode(JSON.stringify({ expires })));
+  const payload = b64(new TextEncoder().encode(JSON.stringify({
+    expires: Date.now() + 8 * 60 * 60 * 1000
+  })));
+
   return payload + "." + await sign(payload, secret);
 }
 
 async function isAdmin(request, secret) {
+  if (!secret) return false;
+
   const cookie = request.headers.get("Cookie") || "";
   const token = cookie.split(";")
     .map(x => x.trim())
@@ -46,28 +69,23 @@ async function isAdmin(request, secret) {
   if (!payload || !signature) return false;
 
   const expected = await sign(payload, secret);
-  if (signature.length !== expected.length) return false;
-
-  const a = new TextEncoder().encode(signature);
-  const b = new TextEncoder().encode(expected);
-  if (!crypto.subtle.timingSafeEqual) return false;
-
-  if (!crypto.subtle.timingSafeEqual(a, b)) return false;
+  if (!safeEqual(signature, expected)) return false;
 
   try {
-    const data = JSON.parse(
-      new TextDecoder().decode(
-        Uint8Array.from(atob(payload.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))
-      )
-    );
+    const data = JSON.parse(new TextDecoder().decode(unb64(payload)));
     return data.expires > Date.now();
   } catch {
     return false;
   }
 }
 
-function cookie(value, maxAge) {
+function sessionCookie(value, maxAge) {
   return `sod_session=${value}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${maxAge}`;
+}
+
+function sameOrigin(request) {
+  const origin = request.headers.get("Origin");
+  return origin && origin === new URL(request.url).origin;
 }
 
 export default {
@@ -76,15 +94,19 @@ export default {
     const path = url.pathname;
     const method = request.method;
 
-    if (path === "/api/health") {
+    if (path === "/api/health" && method === "GET") {
       return reply({ success: true, message: "SOD server is running" });
     }
 
     if (path === "/api/login" && method === "POST") {
+      if (!sameOrigin(request)) {
+        return reply({ error: "درخواست نامعتبر است" }, 403);
+      }
+
       const body = await request.json().catch(() => ({}));
 
       if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET) {
-        return reply({ error: "Server secrets are not configured" }, 500);
+        return reply({ error: "تنظیمات سرور کامل نیست" }, 500);
       }
 
       if (typeof body.password !== "string" ||
@@ -93,20 +115,25 @@ export default {
       }
 
       const token = await createSession(env.SESSION_SECRET);
+
       return reply({ success: true }, 200, {
-        "Set-Cookie": cookie(token, 28800)
+        "Set-Cookie": sessionCookie(token, 28800)
       });
     }
 
     if (path === "/api/logout" && method === "POST") {
+      if (!sameOrigin(request)) {
+        return reply({ error: "درخواست نامعتبر است" }, 403);
+      }
+
       return reply({ success: true }, 200, {
-        "Set-Cookie": cookie("", 0)
+        "Set-Cookie": sessionCookie("", 0)
       });
     }
 
     if (path === "/api/me" && method === "GET") {
       return reply({
-        authenticated: await isAdmin(request, env.SESSION_SECRET || "")
+        authenticated: await isAdmin(request, env.SESSION_SECRET)
       });
     }
 
@@ -114,37 +141,47 @@ export default {
       const result = await env.DB.prepare(
         "SELECT * FROM games ORDER BY created_at DESC"
       ).all();
+
       return reply({ success: true, games: result.results });
     }
 
     const match = path.match(/^\/api\/games\/(\d+)$/);
 
-    if (path === "/api/games" && method === "POST" ||
-        match && (method === "PUT" || method === "DELETE")) {
-      if (!await isAdmin(request, env.SESSION_SECRET || "")) {
-        return reply({ error: "ورود مدیر لازم است" }, 401);
+    const isWrite =
+      (path === "/api/games" && method === "POST") ||
+      (match && ["PUT", "DELETE"].includes(method));
+
+    if (isWrite) {
+      if (!sameOrigin(request)) {
+        return reply({ error: "درخواست نامعتبر است" }, 403);
+      }
+
+      if (!await isAdmin(request, env.SESSION_SECRET)) {
+        return reply({ error: "ابتدا وارد حساب مدیر شوید" }, 401);
       }
 
       if (method === "DELETE") {
         await env.DB.prepare(
           "DELETE FROM games WHERE id = ?"
         ).bind(Number(match[1])).run();
+
         return reply({ success: true });
       }
 
       const body = await request.json().catch(() => ({}));
+
       if (typeof body.title !== "string" || !body.title.trim()) {
         return reply({ error: "عنوان بازی الزامی است" }, 400);
       }
 
       const values = [
         body.title.trim(),
-        body.description || "",
-        body.cover_url || "",
+        String(body.description || "").slice(0, 20000),
+        String(body.cover_url || ""),
         JSON.stringify(Array.isArray(body.gallery) ? body.gallery : []),
-        body.aparat_url || "",
-        body.download_url || "",
-        body.category || ""
+        String(body.aparat_url || ""),
+        String(body.download_url || ""),
+        String(body.category || "")
       ];
 
       if (method === "POST") {
@@ -154,7 +191,10 @@ export default {
           VALUES (?, ?, ?, ?, ?, ?, ?)
         `).bind(...values).run();
 
-        return reply({ success: true, id: result.meta.last_row_id }, 201);
+        return reply({
+          success: true,
+          id: result.meta.last_row_id
+        }, 201);
       }
 
       await env.DB.prepare(`
