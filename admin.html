@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>پنل مدیریت | S.O.D</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#101010;color:#fff;font-family:Vazirmatn,sans-serif}
+    header{background:#171717;border-bottom:2px solid #ffd400;padding:20px;text-align:center}
+    header h1{margin:0;color:#ffd400}
+    main{max-width:900px;margin:30px auto;padding:15px}
+    .panel{background:#1b1b1b;border:1px solid #333;border-radius:15px;padding:22px;margin-bottom:22px}
+    h2{color:#ffd400;margin-top:0}
+    input,textarea{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #444;border-radius:9px;background:#101010;color:white;font:inherit}
+    textarea{min-height:130px;resize:vertical}
+    button{background:#ffd400;color:#111;border:0;border-radius:9px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer;margin:4px}
+    button.danger{background:#a82d2d;color:white}
+    button.secondary{background:#444;color:white}
+    .hidden{display:none}
+    .game{background:#252525;border-radius:10px;padding:14px;margin:10px 0}
+    .game h3{margin:0 0 8px;color:#ffd400}
+    .status{color:#ffd400;min-height:25px;margin:8px 0}
+    .actions{display:flex;flex-wrap:wrap;gap:5px}
+    @media(max-width:600px){main{margin:12px auto}.panel{padding:15px}}
+  </style>
+</head>
+<body>
+<header>
+  <h1>S.O.D | پنل مدیریت</h1>
+  <p>مدیریت بازی‌های سایت</p>
+</header>
+
+<main>
+  <section class="panel" id="loginPanel">
+    <h2>ورود مدیر</h2>
+    <form id="loginForm">
+      <label for="password">رمز عبور مدیر</label>
+      <input id="password" type="password" required autocomplete="current-password">
+      <button type="submit">ورود به پنل</button>
+    </form>
+    <p class="status" id="loginStatus"></p>
+  </section>
+
+  <section id="adminPanel" class="hidden">
+    <div class="panel">
+      <h2 id="formTitle">افزودن بازی جدید</h2>
+      <form id="gameForm">
+        <label>نام بازی *</label>
+        <input id="title" required maxlength="150">
+
+        <label>دسته‌بندی</label>
+        <input id="category" placeholder="مثلاً اکشن، ترسناک، مسابقه‌ای">
+
+        <label>آدرس تصویر کاور</label>
+        <input id="cover" type="url" placeholder="https://example.com/image.jpg">
+
+        <label>آدرس تصاویر گالری (هر آدرس در یک خط)</label>
+        <textarea id="gallery" placeholder="https://example.com/image1.jpg"></textarea>
+
+        <label>توضیحات بازی</label>
+        <textarea id="description" placeholder="توضیحات بازی را بنویس..."></textarea>
+
+        <label>لینک ویدیوی آپارات</label>
+        <input id="aparat" type="url" placeholder="https://www.aparat.com/v/...">
+
+        <label>لینک دانلود بازی</label>
+        <input id="download" type="url" placeholder="https://example.com/game.zip">
+
+        <button type="submit" id="saveButton">ثبت بازی</button>
+        <button type="button" class="secondary hidden" id="cancelEdit">لغو ویرایش</button>
+      </form>
+      <p class="status" id="formStatus"></p>
+    </div>
+
+    <div class="panel">
+      <h2>بازی‌های ثبت‌شده</h2>
+      <div id="gamesList">در حال دریافت بازی‌ها...</div>
+      <p class="status" id="listStatus"></p>
+    </div>
+
+    <button class="danger" id="logoutButton">خروج از پنل</button>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let editingId = null;
+let games = [];
+
+async function api(path, options = {}) {
+  const response = await fetch('/api' + path, {
+    credentials: 'same-origin',
+    ...options,
+    headers: {
+      ...(options.body ? {'Content-Type':'application/json'} : {}),
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'خطا در ارتباط با سرور');
+  return data;
+}
+
+function showAdmin() {
+  $('loginPanel').classList.add('hidden');
+  $('adminPanel').classList.remove('hidden');
+  loadGames();
+}
+
+async function checkLogin() {
+  try {
+    const data = await api('/me');
+    if (data.authenticated) showAdmin();
+  } catch (error) {
+    $('loginStatus').textContent = error.message;
+  }
+}
+
+$('loginForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  $('loginStatus').textContent = 'در حال ورود...';
+
+  try {
+    await api('/login', {
+      method:'POST',
+      body:JSON.stringify({password:$('password').value})
+    });
+    $('password').value = '';
+    $('loginStatus').textContent = '';
+    showAdmin();
+  } catch (error) {
+    $('loginStatus').textContent = error.message;
+  }
+});
+
+async function loadGames() {
+  $('gamesList').textContent = 'در حال دریافت...';
+
+  try {
+    const data = await api('/games');
+    games = data.games || [];
+
+    if (!games.length) {
+      $('gamesList').textContent = 'هنوز هیچ بازی ثبت نشده است.';
+      return;
+    }
+
+    $('gamesList').replaceChildren();
+
+    games.forEach(game => {
+      const card = document.createElement('div');
+      card.className = 'game';
+
+      const title = document.createElement('h3');
+      title.textContent = game.title;
+
+      const category = document.createElement('p');
+      category.textContent = game.category || 'بدون دسته‌بندی';
+
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+
+      const edit = document.createElement('button');
+      edit.textContent = 'ویرایش';
+      edit.addEventListener('click', () => editGame(game.id));
+
+      const remove = document.createElement('button');
+      remove.textContent = 'حذف';
+      remove.className = 'danger';
+      remove.addEventListener('click', () => deleteGame(game.id));
+
+      actions.append(edit, remove);
+      card.append(title, category, actions);
+      $('gamesList').append(card);
+    });
+  } catch (error) {
+    $('gamesList').textContent = error.message;
+  }
+}
+
+$('gameForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  $('formStatus').textContent = 'در حال ذخیره...';
+
+  const body = {
+    title:$('title').value,
+    category:$('category').value,
+    cover_url:$('cover').value,
+    gallery:$('gallery').value.split('\n').map(x=>x.trim()).filter(Boolean),
+    description:$('description').value,
+    aparat_url:$('aparat').value,
+    download_url:$('download').value
+  };
+
+  try {
+    const path = editingId ? '/games/' + editingId : '/games';
+    await api(path, {
+      method:editingId ? 'PUT' : 'POST',
+      body:JSON.stringify(body)
+    });
+
+    $('formStatus').textContent = 'بازی با موفقیت ذخیره شد.';
+    resetForm();
+    await loadGames();
+  } catch (error) {
+    $('formStatus').textContent = error.message;
+  }
+});
+
+function editGame(id) {
+  const game = games.find(item => item.id === id);
+  if (!game) return;
+
+  editingId = id;
+  $('title').value = game.title || '';
+  $('category').value = game.category || '';
+  $('cover').value = game.cover_url || '';
+  $('description').value = game.description || '';
+  $('aparat').value = game.aparat_url || '';
+  $('download').value = game.download_url || '';
+
+  try {
+    const gallery = typeof game.gallery === 'string'
+      ? JSON.parse(game.gallery)
+      : game.gallery;
+    $('gallery').value = Array.isArray(gallery) ? gallery.join('\n') : '';
+  } catch {
+    $('gallery').value = '';
+  }
+
+  $('formTitle').textContent = 'ویرایش بازی';
+  $('saveButton').textContent = 'ذخیره تغییرات';
+  $('cancelEdit').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetForm() {
+  editingId = null;
+  $('gameForm').reset();
+  $('formTitle').textContent = 'افزودن بازی جدید';
+  $('saveButton').textContent = 'ثبت بازی';
+  $('cancelEdit').classList.add('hidden');
+}
+
+$('cancelEdit').addEventListener('click', resetForm);
+
+async function deleteGame(id) {
+  if (!confirm('آیا از حذف این بازی مطمئنی؟')) return;
+
+  try {
+    await api('/games/' + id, {method:'DELETE'});
+    $('listStatus').textContent = 'بازی حذف شد.';
+    await loadGames();
+  } catch (error) {
+    $('listStatus').textContent = error.message;
+  }
+}
+
+$('logoutButton').addEventListener('click', async () => {
+  try {
+    await api('/logout', {method:'POST'});
+    $('adminPanel').classList.add('hidden');
+    $('loginPanel').classList.remove('hidden');
+    resetForm();
+  } catch (error) {
+    $('loginStatus').textContent = error.message;
+  }
+});
+
+checkLogin();
+</script>
+</body>
+</html>
