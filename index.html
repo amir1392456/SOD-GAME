@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>S.O.D | دنیای بازی</title>
+<meta name="description" content="S.O.D؛ دنیای بازی‌های کامپیوتری و موبایلی">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --yellow:#ffc400;
+  --bg:#090909;
+  --panel:#151515;
+  --panel2:#1d1d1d;
+  --text:#f5f5f5;
+  --muted:#999;
+  --border:#292929;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Vazirmatn',sans-serif;
+}
+button,input{font-family:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+header{
+  background:#101010;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.nav{
+  max-width:1200px;
+  margin:auto;
+  padding:13px 20px;
+  display:flex;
+  align-items:center;
+  gap:22px;
+}
+.logo{
+  color:var(--yellow);
+  font-size:30px;
+  font-weight:900;
+  letter-spacing:2px;
+}
+.logo span{color:white}
+.navlinks{
+  display:flex;
+  gap:20px;
+  flex:1;
+  color:#ddd;
+  font-size:14px;
+}
+.navlinks a:hover{color:var(--yellow)}
+.account{
+  display:flex;
+  gap:8px;
+}
+.btn{
+  border:0;
+  border-radius:8px;
+  padding:10px 17px;
+  font-weight:700;
+}
+.btn-yellow{background:var(--yellow);color:#111}
+.btn-dark{background:#242424;color:white;border:1px solid #383838}
+.btn:hover{filter:brightness(1.12)}
+main{max-width:1200px;margin:auto;padding:25px 20px}
+.hero{
+  min-height:270px;
+  border:1px solid #3b310b;
+  border-radius:17px;
+  padding:35px;
+  display:flex;
+  align-items:center;
+  background:
+    radial-gradient(ellipse at 85% 50%,#55400055,transparent 45%),
+    linear-gradient(110deg,#171717,#0c0c0c);
+  overflow:hidden;
+}
+.hero-content{max-width:600px}
+.hero h1{font-size:38px;margin:0 0 12px}
+.hero h1 span{color:var(--yellow)}
+.hero p{color:#bbb;line-height:2;margin:0 0 20px}
+.hero-label{
+  color:var(--yellow);
+  font-size:13px;
+  font-weight:800;
+  margin-bottom:8px;
+}
+.section-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin:32px 0 17px;
+}
+.section-title h2{font-size:21px;margin:0}
+.section-title h2:before{
+  content:"";
+  display:inline-block;
+  width:5px;height:22px;
+  background:var(--yellow);
+  border-radius:5px;
+  margin-left:10px;
+  vertical-align:middle;
+}
+.search-area{
+  display:flex;
+  gap:10px;
+  margin:25px 0 18px;
+}
+.search-area input{
+  flex:1;
+  min-width:0;
+  background:#171717;
+  border:1px solid #333;
+  color:white;
+  padding:13px 16px;
+  border-radius:9px;
+  outline:none;
+}
+.search-area input:focus{border-color:var(--yellow)}
+.categories{
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+}
+.category{
+  border:1px solid #333;
+  color:#ccc;
+  background:#171717;
+  border-radius:30px;
+  padding:8px 17px;
+}
+.category.active,.category:hover{
+  background:var(--yellow);
+  color:#111;
+  border-color:var(--yellow);
+}
+.games{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:17px;
+}
+.game-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  overflow:hidden;
+  transition:.2s;
+}
+.game-card:hover{
+  transform:translateY(-4px);
+  border-color:#806300;
+}
+.game-cover{
+  height:165px;
+  background:#222;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+.game-cover img{width:100%;height:100%;object-fit:cover}
+.placeholder{
+  color:var(--yellow);
+  font-size:22px;
+  font-weight:900;
+}
+.game-info{padding:13px}
+.game-info h3{margin:0 0 7px;font-size:16px}
+.game-info p{
+  margin:0;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.9;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.game-meta{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:13px;
+}
+.tag{
+  color:var(--yellow);
+  background:#3a2e00;
+  padding:4px 9px;
+  border-radius:20px;
+  font-size:11px;
+}
+.detail-view{display:none}
+.back{
+  color:var(--yellow);
+  background:none;
+  border:0;
+  padding:10px 0;
+  font-size:15px;
+}
+.detail-layout{
+  display:grid;
+  grid-template-columns:1.1fr 1fr;
+  gap:25px;
+  margin-top:15px;
+}
+.detail-cover{
+  width:100%;
+  max-height:380px;
+  object-fit:cover;
+  border-radius:13px;
+  background:#191919;
+}
+.detail h1{margin-top:0}
+.detail p{
+  color:#ccc;
+  line-height:2.2;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.detail-description{
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:18px;
+  border-radius:12px;
+}
+.gallery{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:15px;
+}
+.gallery img{
+  width:110px;
+  height:75px;
+  object-fit:cover;
+  border-radius:8px;
+  cursor:pointer;
+}
+.video-box{
+  margin-top:20px;
+  aspect-ratio:16/9;
+  background:#171717;
+  border-radius:12px;
+  overflow:hidden;
+}
+.video-box iframe{width:100%;height:100%;border:0}
+.empty{
+  grid-column:1/-1;
+  text-align:center;
+  color:var(--muted);
+  padding:45px 10px;
+  background:var(--panel);
+  border-radius:12px;
+}
+footer{
+  border-top:1px solid var(--border);
+  text-align:center;
+  color:#888;
+  padding:25px;
+  margin-top:50px;
+  font-size:13px;
+}
+footer strong{color:var(--yellow)}
+@media(max-width:850px){
+  .games{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .navlinks{gap:10px}
+}
+@media(max-width:600px){
+  .nav{flex-wrap:wrap;gap:12px;padding:10px 14px}
+  .logo{font-size:25px}
+  .navlinks{order:3;width:100%;overflow:auto;flex-basis:100%}
+  .account{margin-right:auto}
+  .account .btn{padding:8px 11px;font-size:12px}
+  main{padding:17px 13px}
+  .hero{padding:23px;min-height:230px}
+  .hero h1{font-size:27px}
+  .games{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .game-cover{height:125px}
+  .game-info{padding:10px}
+  .game-info h3{font-size:14px}
+  .detail-layout{grid-template-columns:1fr}
+  .search-area{gap:7px}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="nav">
+    <a class="logo" href="#" onclick="goHome()">S<span>.O.D</span></a>
+    <nav class="navlinks">
+      <a href="#" onclick="goHome()">صفحه اصلی</a>
+      <a href="#games">بازی‌ها</a>
+      <a href="#categories">دسته‌بندی‌ها</a>
+      <a href="#about">درباره ما</a>
+    </nav>
+    <div class="account">
+      <button class="btn btn-dark" onclick="alert('بخش ورود کاربران در مرحله اتصال به سرور فعال می‌شود.')">ورود</button>
+      <button class="btn btn-yellow" onclick="alert('ثبت‌نام کاربران در مرحله اتصال به سرور فعال می‌شود.')">ثبت‌نام</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="home-view">
+    <div class="hero">
+      <div class="hero-content">
+        <div class="hero-label">WELCOME TO S.O.D</div>
+        <h1>دنیای بازی‌ها در <span>S.O.D</span></h1>
+        <p>جدیدترین بازی‌ها را کشف کن، توضیحاتشان را بخوان و وارد دنیای هیجان‌انگیز گیم شو.</p>
+        <button class="btn btn-yellow" onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'})">مشاهده بازی‌ها</button>
+      </div>
+    </div>
+
+    <div class="search-area">
+      <input id="search" type="search" placeholder="نام بازی مورد نظرت را جست‌وجو کن..." oninput="renderGames()">
+      <button class="btn btn-yellow" onclick="renderGames()">جست‌وجو</button>
+    </div>
+
+    <div class="section-title" id="categories">
+      <h2>دسته‌بندی بازی‌ها</h2>
+    </div>
+    <div class="categories">
+      <button class="category active" onclick="setCategory('همه',this)">همه</button>
+      <button class="category" onclick="setCategory('اکشن',this)">اکشن</button>
+      <button class="category" onclick="setCategory('ماجراجویی',this)">ماجراجویی</button>
+      <button class="category" onclick="setCategory('ورزشی',this)">ورزشی</button>
+      <button class="category" onclick="setCategory('ترسناک',this)">ترسناک</button>
+      <button class="category" onclick="setCategory('موبایل',this)">موبایل</button>
+      <button class="category" onclick="setCategory('کامپیوتر',this)">کامپیوتر</button>
+    </div>
+
+    <div class="section-title" id="games">
+      <h2>بازی‌های سایت</h2>
+      <span style="color:#999;font-size:12px">منتخب S.O.D</span>
+    </div>
+    <div class="games" id="games-list"></div>
+  </section>
+
+  <section class="detail-view" id="detail-view">
+    <button class="back" onclick="goHome()">← بازگشت به صفحه اصلی</button>
+    <div class="detail-layout">
+      <div>
+        <img class="detail-cover" id="detail-cover" alt="تصویر بازی">
+        <div class="gallery" id="detail-gallery"></div>
+      </div>
+      <div class="detail">
+        <h1 id="detail-title"></h1>
+        <span class="tag" id="detail-category"></span>
+        <div class="detail-description">
+          <h3>توضیحات بازی</h3>
+          <p id="detail-description"></p>
+        </div>
+        <p id="detail-extra"></p>
+        <a id="download-link" class="btn btn-yellow" href="#" target="_blank" rel="noopener">دانلود بازی</a>
+      </div>
+    </div>
+    <div id="video-section">
+      <div class="section-title"><h2>ویدئوی بازی</h2></div>
+      <div class="video-box" id="video-box"></div>
+    </div>
+  </section>
+
+  <section id="about" style="margin-top:45px">
+    <div class="section-title"><h2>درباره S.O.D</h2></div>
+    <p style="color:#aaa;line-height:2">S.O.D فضایی برای معرفی بازی‌ها، مشاهده تصاویر و آشنایی با دنیای گیم است.</p>
+  </section>
+</main>
+
+<footer>
+  ساخته‌شده با <strong> S.O.D </strong> | دنیای بازی‌ها
+</footer>
+
+<script>
+const games = [
+  {
+    id:1,
+    title:"نمونه بازی اکشن",
+    category:"اکشن",
+    description:"این یک بازی نمونه است.\nدر این قسمت توضیحات کامل بازی نوشته می‌شود.\nفاصله‌ها و خط‌های جدید حفظ می‌شوند.",
+    cover:"",
+    gallery:[],
+    download:"",
+    aparat:""
+  },
+  {
+    id:2,
+    title:"نمونه بازی ماجراجویی",
+    category:"ماجراجویی",
+    description:"این قسمت برای معرفی بازی‌های ماجراجویی است.\nبعداً بازی‌های واقعی سایت در این بخش قرار می‌گیرند.",
+    cover:"",
+    gallery:[],
+    download:"",
+    aparat:""
+  },
+  {
+    id:3,
+    title:"نمونه بازی موبایل",
+    category:"موبایل",
+    description:"بازی‌های موبایلی نیز در این قسمت نمایش داده خواهند شد.",
+    cover:"",
+    gallery:[],
+    download:"",
+    aparat:""
+  },
+  {
+    id:4,
+    title:"نمونه بازی ورزشی",
+    category:"ورزشی",
+    description:"معرفی بازی‌های ورزشی در سایت S.O.D.",
+    cover:"",
+    gallery:[],
+    download:"",
+    aparat:""
+  }
+];
+
+let activeCategory="همه";
+
+function renderGames(){
+  const query=document.getElementById("search").value.trim().toLowerCase();
+  const list=document.getElementById("games-list");
+  const filtered=games.filter(game=>{
+    const matchesCategory=activeCategory==="همه"||game.category===activeCategory;
+    const matchesSearch=game.title.toLowerCase().includes(query)||
+      game.description.toLowerCase().includes(query);
+    return matchesCategory&&matchesSearch;
+  });
+
+  list.innerHTML="";
+  if(!filtered.length){
+    list.innerHTML='<div class="empty">بازی‌ای پیدا نشد.</div>';
+    return;
+  }
+
+  filtered.forEach(game=>{
+    const card=document.createElement("article");
+    card.className="game-card";
+    const cover=game.cover
+      ? `<img src="${game.cover}" alt="">`
+      : `<div class="placeholder">S.O.D</div>`;
+    card.innerHTML=`
+      <div class="game-cover">${cover}</div>
+      <div class="game-info">
+        <h3>${escapeHTML(game.title)}</h3>
+        <p>${escapeHTML(game.description.slice(0,90))}${game.description.length>90?"...":""}</p>
+        <div class="game-meta">
+          <span class="tag">${escapeHTML(game.category)}</span>
+          <button class="btn btn-yellow" style="padding:7px 12px;font-size:12px">جزئیات</button>
+        </div>
+      </div>`;
+    card.querySelector("button").onclick=()=>openGame(game.id);
+    card.querySelector(".game-cover").onclick=()=>openGame(game.id);
+    list.appendChild(card);
+  });
+}
+
+function setCategory(category,button){
+  activeCategory=category;
+  document.querySelectorAll(".category").forEach(item=>item.classList.remove("active"));
+  button.classList.add("active");
+  renderGames();
+}
+
+function openGame(id){
+  const game=games.find(item=>item.id===id);
+  if(!game)return;
+  document.getElementById("home-view").style.display="none";
+  document.getElementById("about").style.display="none";
+  document.getElementById("detail-view").style.display="block";
+
+  document.getElementById("detail-title").textContent=game.title;
+  document.getElementById("detail-category").textContent=game.category;
+  document.getElementById("detail-description").textContent=game.description;
+  document.getElementById("detail-cover").src=game.cover||"";
+  document.getElementById("detail-cover").style.display=game.cover?"block":"none";
+
+  const download=document.getElementById("download-link");
+  download.href=game.download||"#";
+  download.style.display=game.download?"inline-block":"none";
+
+  const gallery=document.getElementById("detail-gallery");
+  gallery.innerHTML="";
+  (game.gallery||[]).forEach(src=>{
+    const img=document.createElement("img");
+    img.src=src;
+    img.alt="تصویر بازی";
+    img.onclick=()=>window.open(src,"_blank");
+    gallery.appendChild(img);
+  });
+
+  const videoBox=document.getElementById("video-box");
+  const videoId=getAparatId(game.aparat);
+  videoBox.innerHTML=videoId
+    ? `<iframe src="https://www.aparat.com/video/video/embed/videohash/${encodeURIComponent(videoId)}/vt/frame" allowfullscreen></iframe>`
+    : "<p style='padding:20px;color:#999'>ویدئویی برای این بازی ثبت نشده است.</p>";
+  document.getElementById("detail-view").scrollIntoView();
+}
+
+function getAparatId(url){
+  if(!url)return "";
+  const match=url.match(/(?:v\/|video\/|videohash\/)([a-zA-Z0-9]+)/);
+  return match?match[1]:"";
+}
+
+function goHome(){
+  document.getElementById("home-view").style.display="block";
+  document.getElementById("about").style.display="block";
+  document.getElementById("detail-view").style.display="none";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  })[char]);
+}
+
+renderGames();
+</script>
+</body>
+</html>
