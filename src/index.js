@@ -139,7 +139,7 @@ export default {
 
     if (path === "/api/games" && method === "GET") {
       const result = await env.DB.prepare(
-        "SELECT * FROM games ORDER BY created_at DESC"
+        "SELECT * FROM games ORDER BY is_featured DESC, created_at DESC"
       ).all();
 
       return reply({ success: true, games: result.results });
@@ -174,6 +174,9 @@ export default {
         return reply({ error: "عنوان بازی الزامی است" }, 400);
       }
 
+      const isFeatured =
+        body.is_featured === true || body.is_featured === 1 ? 1 : 0;
+
       const values = [
         body.title.trim(),
         String(body.description || "").slice(0, 20000),
@@ -181,14 +184,16 @@ export default {
         JSON.stringify(Array.isArray(body.gallery) ? body.gallery : []),
         String(body.aparat_url || ""),
         String(body.download_url || ""),
-        String(body.category || "")
+        String(body.category || ""),
+        isFeatured
       ];
 
       if (method === "POST") {
         const result = await env.DB.prepare(`
           INSERT INTO games
-          (title, description, cover_url, gallery, aparat_url, download_url, category)
-          VALUES (?, ?, ?, ?, ?, ?, ?)
+          (title, description, cover_url, gallery, aparat_url,
+           download_url, category, is_featured)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         `).bind(...values).run();
 
         return reply({
@@ -200,7 +205,7 @@ export default {
       await env.DB.prepare(`
         UPDATE games SET
         title=?, description=?, cover_url=?, gallery=?,
-        aparat_url=?, download_url=?, category=?
+        aparat_url=?, download_url=?, category=?, is_featured=?
         WHERE id=?
       `).bind(...values, Number(match[1])).run();
 
@@ -208,11 +213,11 @@ export default {
     }
 
     if (path === "/admin" || path === "/admin/") {
-  return env.ASSETS.fetch(
-    new Request(new URL("/admin.html", request.url), request)
-  );
-}
+      return env.ASSETS.fetch(
+        new Request(new URL("/admin.html", request.url), request)
+      );
+    }
 
-return env.ASSETS.fetch(request);
+    return env.ASSETS.fetch(request);
   }
 };
