@@ -88,6 +88,10 @@ function sameOrigin(request) {
   return origin && origin === new URL(request.url).origin;
 }
 
+function cleanString(value, maxLength = 20000) {
+  return String(value ?? "").trim().slice(0, maxLength);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -95,7 +99,10 @@ export default {
     const method = request.method;
 
     if (path === "/api/health" && method === "GET") {
-      return reply({ success: true, message: "SOD server is running" });
+      return reply({
+        success: true,
+        message: "SOD server is running"
+      });
     }
 
     if (path === "/api/login" && method === "POST") {
@@ -142,7 +149,10 @@ export default {
         "SELECT * FROM games ORDER BY is_featured DESC, created_at DESC"
       ).all();
 
-      return reply({ success: true, games: result.results });
+      return reply({
+        success: true,
+        games: result.results
+      });
     }
 
     const match = path.match(/^\/api\/games\/(\d+)$/);
@@ -177,23 +187,35 @@ export default {
       const isFeatured =
         body.is_featured === true || body.is_featured === 1 ? 1 : 0;
 
+      const isPaid =
+        body.is_paid === true || body.is_paid === 1 ? 1 : 0;
+
+      const persianSiteUrl = cleanString(body.persian_site_url, 2000);
+
       const values = [
         body.title.trim(),
-        String(body.description || "").slice(0, 20000),
-        String(body.cover_url || ""),
-        JSON.stringify(Array.isArray(body.gallery) ? body.gallery : []),
-        String(body.aparat_url || ""),
-        String(body.download_url || ""),
-        String(body.category || ""),
-        isFeatured
+        cleanString(body.description),
+        cleanString(body.cover_url, 2000),
+        JSON.stringify(
+          Array.isArray(body.gallery) ? body.gallery : []
+        ),
+        cleanString(body.aparat_url, 2000),
+        cleanString(body.download_url, 2000),
+        cleanString(body.category, 100),
+        isFeatured,
+        isPaid,
+        persianSiteUrl
       ];
 
       if (method === "POST") {
         const result = await env.DB.prepare(`
           INSERT INTO games
-          (title, description, cover_url, gallery, aparat_url,
-           download_url, category, is_featured)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          (
+            title, description, cover_url, gallery,
+            aparat_url, download_url, category,
+            is_featured, is_paid, persian_site_url
+          )
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).bind(...values).run();
 
         return reply({
@@ -204,8 +226,16 @@ export default {
 
       await env.DB.prepare(`
         UPDATE games SET
-        title=?, description=?, cover_url=?, gallery=?,
-        aparat_url=?, download_url=?, category=?, is_featured=?
+          title=?,
+          description=?,
+          cover_url=?,
+          gallery=?,
+          aparat_url=?,
+          download_url=?,
+          category=?,
+          is_featured=?,
+          is_paid=?,
+          persian_site_url=?
         WHERE id=?
       `).bind(...values, Number(match[1])).run();
 
