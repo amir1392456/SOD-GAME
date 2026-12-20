@@ -14,7 +14,7 @@ header h1{margin:0;color:#ffd400}
 main{max-width:900px;margin:30px auto;padding:15px}
 .panel{background:#1b1b1b;border:1px solid #333;border-radius:15px;padding:22px;margin-bottom:22px}
 h2{color:#ffd400;margin-top:0}
-input,textarea{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #444;border-radius:9px;background:#101010;color:white;font:inherit}
+input,textarea,select{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #444;border-radius:9px;background:#101010;color:white;font:inherit}
 textarea{min-height:130px;resize:vertical}
 button{background:#ffd400;color:#111;border:0;border-radius:9px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer;margin:4px}
 button.danger{background:#a82d2d;color:white}
@@ -26,8 +26,11 @@ button.secondary{background:#444;color:white}
 .actions{display:flex;flex-wrap:wrap;gap:5px}
 .featured-option{display:flex;align-items:center;gap:10px;background:#252525;padding:13px;border-radius:9px;margin:8px 0 15px}
 .featured-option input{width:20px;height:20px;margin:0;accent-color:#ffd400}
-.featured-tag{display:inline-block;background:#ffd400;color:#111;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:800}
-.normal-tag{display:inline-block;background:#444;color:white;padding:4px 9px;border-radius:20px;font-size:12px}
+.featured-tag,.normal-tag,.paid-tag,.free-tag{display:inline-block;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:800;margin:3px}
+.featured-tag{background:#ffd400;color:#111}
+.normal-tag{background:#444;color:white}
+.paid-tag{background:#8b6500;color:white}
+.free-tag{background:#176b35;color:white}
 @media(max-width:600px){main{margin:12px auto}.panel{padding:15px}}
 </style>
 </head>
@@ -52,6 +55,7 @@ button.secondary{background:#444;color:white}
 <div class="panel">
 <h2 id="formTitle">افزودن بازی جدید</h2>
 <form id="gameForm">
+
 <label>نام بازی *</label>
 <input id="title" required maxlength="150">
 
@@ -72,6 +76,15 @@ button.secondary{background:#444;color:white}
 
 <label>لینک دانلود بازی</label>
 <input id="download" type="url" placeholder="https://example.com/game.zip">
+
+<label>لینک سایت دانلود فارسی‌ساز</label>
+<input id="persianSiteUrl" type="url" placeholder="https://example.com">
+
+<label for="isPaid">وضعیت قیمت بازی</label>
+<select id="isPaid">
+<option value="0">🟢 رایگان</option>
+<option value="1">🟡 پولی</option>
+</select>
 
 <label class="featured-option">
 <input id="isFeatured" type="checkbox">
@@ -167,9 +180,13 @@ title.textContent = game.title;
 const category = document.createElement('p');
 category.textContent = game.category || 'بدون دسته‌بندی';
 
-const status = document.createElement('span');
-status.className = Number(game.is_featured) === 1 ? 'featured-tag' : 'normal-tag';
-status.textContent = Number(game.is_featured) === 1 ? '⭐ بازی ویژه' : 'بازی عادی';
+const featured = document.createElement('span');
+featured.className = Number(game.is_featured) === 1 ? 'featured-tag' : 'normal-tag';
+featured.textContent = Number(game.is_featured) === 1 ? '⭐ بازی ویژه' : 'بازی عادی';
+
+const price = document.createElement('span');
+price.className = Number(game.is_paid) === 1 ? 'paid-tag' : 'free-tag';
+price.textContent = Number(game.is_paid) === 1 ? '🟡 پولی' : '🟢 رایگان';
 
 const actions = document.createElement('div');
 actions.className = 'actions';
@@ -184,7 +201,7 @@ remove.className = 'danger';
 remove.addEventListener('click', () => deleteGame(game.id));
 
 actions.append(edit, remove);
-card.append(title, category, status, actions);
+card.append(title, category, featured, price, actions);
 $('gamesList').append(card);
 });
 } catch (error) {
@@ -204,7 +221,9 @@ gallery:$('gallery').value.split('\n').map(x=>x.trim()).filter(Boolean),
 description:$('description').value,
 aparat_url:$('aparat').value,
 download_url:$('download').value,
-is_featured:$('isFeatured').checked ? 1 : 0
+is_featured:$('isFeatured').checked ? 1 : 0,
+is_paid:Number($('isPaid').value),
+persian_site_url:$('persianSiteUrl').value.trim()
 };
 
 try {
@@ -232,6 +251,8 @@ $('cover').value = game.cover_url || '';
 $('description').value = game.description || '';
 $('aparat').value = game.aparat_url || '';
 $('download').value = game.download_url || '';
+$('persianSiteUrl').value = game.persian_site_url || '';
+$('isPaid').value = Number(game.is_paid) === 1 ? '1' : '0';
 $('isFeatured').checked = Number(game.is_featured) === 1;
 
 try {
